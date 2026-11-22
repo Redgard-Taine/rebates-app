@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Approval, AuditLog, Customer, Item, Job, JobType, Step
+
+admin.site.register([Customer, JobType, Step, Job, Item, Approval, AuditLog])
