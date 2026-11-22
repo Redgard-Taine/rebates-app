@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Log out | Rebates App{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5 text-center">
+    <h1 class="h3 mb-3">Are you sure you want to log out?</h1>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, log out</button>
+      <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
