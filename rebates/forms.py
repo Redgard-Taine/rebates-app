@@ -1,22 +1,50 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+
+from .models import Login
 
 
-class RegistrationForm(UserCreationForm):
-    """Sign-up form that also asks for name and email."""
+class RegistrationForm(forms.ModelForm):
+    """Sign-up form for a new Login. New sign-ups are always Regular users."""
 
-    first_name = forms.CharField(max_length=150, required=True)
-    last_name = forms.CharField(max_length=150, required=True)
-    email = forms.EmailField(required=True)
+    password1 = forms.CharField(label="Password", widget=forms.PasswordInput)
+    password2 = forms.CharField(label="Confirm password", widget=forms.PasswordInput)
 
     class Meta:
-        model = User
-        fields = ["username", "first_name", "last_name", "email"]
+        model = Login
+        fields = ["login_name_first", "login_name_last", "login_email"]
+        labels = {
+            "login_name_first": "First name",
+            "login_name_last": "Last name",
+            "login_email": "Email",
+        }
 
-    def clean_email(self):
-        """Stop two accounts using the same email address."""
-        email = self.cleaned_data["email"].lower()
-        if User.objects.filter(email__iexact=email).exists():
+    def clean_login_email(self):
+        """Store emails in lower case so the same address can't register twice."""
+        email = self.cleaned_data["login_email"].lower()
+        if Login.objects.filter(login_email__iexact=email).exists():
             raise forms.ValidationError("An account with this email already exists.")
         return email
+
+    def clean(self):
+        """Check both passwords match and are strong enough."""
+        cleaned_data = super().clean()
+        password1 = cleaned_data.get("password1")
+        password2 = cleaned_data.get("password2")
+        if password1 and password2 and password1 != password2:
+            self.add_error("password2", "The two passwords do not match.")
+        if password1:
+            try:
+                validate_password(password1)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
+        return cleaned_data
+
+    def save(self, commit=True):
+        """Create the Login as a Regular user with a securely stored password."""
+        return Login.objects.create_user(
+            login_email=self.cleaned_data["login_email"],
+            password=self.cleaned_data["password1"],
+            login_name_first=self.cleaned_data["login_name_first"],
+            login_name_last=self.cleaned_data["login_name_last"],
+        )

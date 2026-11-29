@@ -150,3 +150,5 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+# Use the ERD's login table as the user table
+AUTH_USER_MODEL = "rebates.Login"
