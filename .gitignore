@@ -220,3 +220,5 @@ __marimo__/
 .streamlit/secrets.toml
 staticfiles/
 docs/schema_test.db
+# macOS Finder files
+.DS_Store

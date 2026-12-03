@@ -152,3 +152,11 @@ STORAGES = {
 }
 # Use the ERD's login table as the user table
 AUTH_USER_MODEL = "rebates.Login"
+
+# Log warnings and errors to the console, so they appear in Render's logs
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}

@@ -13,3 +13,6 @@ python manage.py migrate
 
 # Create the admin login from Render's settings (skips if it already exists)
 python manage.py createsuperuser --noinput || true
+
+# Fill every table with test data (safe to re-run, no duplicates)
+python manage.py seed
