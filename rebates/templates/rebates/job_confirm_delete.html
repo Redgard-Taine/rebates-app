@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete rebate | Rebates App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <h1 class="h3 mb-3">Delete "{{ job.job_name }}"?</h1>
+        <p class="text-muted">
+            The rebate will be hidden from everyone. No data is removed: it is kept in the
+            database and the deletion is recorded in the activity log.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, delete it</button>
+            <a href="{% url 'job_detail' job.job_id %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

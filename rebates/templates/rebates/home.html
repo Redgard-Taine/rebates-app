@@ -1,10 +1,50 @@
 {% extends 'base.html' %}
+{% load rebate_tags %}
 
-{% block title %}Home | Rebates App{% endblock %}
+{% block title %}Rebates | Rebates App{% endblock %}
 
 {% block content %}
-<div class="p-5 mb-4 bg-light rounded-3">
-    <h1 class="display-5">Rebate Management</h1>
-    <p class="lead">Your welcome text here.</p>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Rebates</h1>
+    <a href="{% url 'job_create' %}" class="btn btn-primary">+ Create rebate</a>
 </div>
+
+{% if jobs %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Rebate</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th class="text-end">Total (£)</th>
+                <th>Status</th>
+                <th>Created by</th>
+                <th>Created</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td><a href="{% url 'job_detail' job.job_id %}">{{ job.job_name }}</a></td>
+                <td>{{ job.job_customer }}</td>
+                <td>{{ job.job_job_type }}</td>
+                <td class="text-end">{{ job.job_price|floatformat:2 }}</td>
+                <td><span class="badge text-bg-{{ job.job_step|status_colour }}">{{ job.job_step }}</span></td>
+                <td>{{ job.job_created_login }}</td>
+                <td>{{ job.job_date|date:"d M Y" }}</td>
+                <td class="text-end">
+                    <a href="{% url 'job_detail' job.job_id %}" class="btn btn-sm btn-outline-secondary">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    There are no rebates yet. <a href="{% url 'job_create' %}">Create the first one</a>.
+</div>
+{% endif %}
 {% endblock %}

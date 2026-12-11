@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | Rebates App{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">{{ page_title }}</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {# --- Rebate details --- #}
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Rebate details</div>
+        <div class="card-body row g-3">
+            {% for field in form %}
+            <div class="col-md-6">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+
+    {# --- Items: one row per item, more can be added with the button --- #}
+    <div class="card mb-4">
+        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+            Items
+            <button type="button" class="btn btn-sm btn-outline-primary" id="add-item">+ Add item</button>
+        </div>
+        <div class="card-body">
+            {{ formset.management_form }}
+            {% for error in formset.non_form_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+
+            <div id="item-rows">
+                {% for item_form in formset %}
+                <div class="row g-2 mb-2 item-row">
+                    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <div class="col-md-4">
+                        {{ item_form.item_name }}
+                        {% for error in item_form.item_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-2">
+                        {{ item_form.item_price }}
+                        {% for error in item_form.item_price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">{{ item_form.item_note }}</div>
+                    <div class="col-md-2 d-flex align-items-center">
+                        {% if item_form.instance.pk %}
+                        <div class="form-check">
+                            {{ item_form.DELETE }}
+                            <label class="form-check-label small" for="{{ item_form.DELETE.id_for_label }}">Remove</label>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="row g-2 small text-muted">
+                <div class="col-md-4">Item</div><div class="col-md-2">Price (£)</div><div class="col-md-4">Note (optional)</div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    {% if job %}
+        <a href="{% url 'job_detail' job.job_id %}" class="btn btn-secondary">Cancel</a>
+    {% else %}
+        <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+    {% endif %}
+</form>
+
+{# A blank item row, copied by the "+ Add item" button #}
+<template id="empty-item-row">
+    <div class="row g-2 mb-2 item-row">
+        {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="col-md-4">{{ formset.empty_form.item_name }}</div>
+        <div class="col-md-2">{{ formset.empty_form.item_price }}</div>
+        <div class="col-md-4">{{ formset.empty_form.item_note }}</div>
+        <div class="col-md-2"></div>
+    </div>
+</template>
+
+<script>
+    // Add a new blank item row and tell Django how many rows there now are
+    document.getElementById("add-item").addEventListener("click", function () {
+        const totalForms = document.getElementById("id_items-TOTAL_FORMS");
+        const index = parseInt(totalForms.value, 10);
+        const html = document.getElementById("empty-item-row").innerHTML.replace(/__prefix__/g, index);
+        document.getElementById("item-rows").insertAdjacentHTML("beforeend", html);
+        totalForms.value = index + 1;
+    });
+</script>
+{% endblock %}
