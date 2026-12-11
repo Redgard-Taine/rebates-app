@@ -5,6 +5,7 @@ Run with:  python manage.py seed
 Safe to run more than once: existing records are found and reused,
 so it never creates duplicates.
 """
+
 import os
 from decimal import Decimal
 
@@ -48,13 +49,29 @@ USERS = [
 ]
 
 JOB_TYPES = [
-    "Rebate", "Credit", "Refund", "Repair", "Installation",
-    "Service", "Warranty Claim", "Return", "Maintenance", "Consultancy",
+    "Rebate",
+    "Credit",
+    "Refund",
+    "Repair",
+    "Installation",
+    "Service",
+    "Warranty Claim",
+    "Return",
+    "Maintenance",
+    "Consultancy",
 ]
 
 STEPS = [
-    "Draft", "Submitted", "Under Review", "Approved", "Rejected",
-    "Invoiced", "Paid", "On Hold", "Cancelled", "Closed",
+    "Draft",
+    "Submitted",
+    "Under Review",
+    "Approved",
+    "Rejected",
+    "Invoiced",
+    "Paid",
+    "On Hold",
+    "Cancelled",
+    "Closed",
 ]
 
 # Made-up companies and addresses (not real customers)
@@ -73,26 +90,98 @@ CUSTOMERS = [
 
 # (job name, customer index, job type, step, created by, [(item, price, note), ...])
 JOBS = [
-    ("Q3 volume rebate", 0, "Rebate", "Draft", "demo_regular",
-     [("Volume rebate - July", "120.00", ""), ("Volume rebate - August", "95.50", "")]),
-    ("Damaged stock credit", 1, "Credit", "Submitted", "chris_regular",
-     [("Damaged pallet", "340.00", "Photos on file"), ("Delivery charge", "25.00", "")]),
-    ("Annual loyalty rebate", 2, "Rebate", "Under Review", "priya_regular",
-     [("Loyalty rebate 2026", "750.00", "Agreed at account review"), ("Bonus tier", "150.00", "")]),
-    ("Overcharge refund", 3, "Refund", "Approved", "tom_regular",
-     [("Invoice 4471 overcharge", "62.40", ""), ("Invoice 4480 overcharge", "18.20", "")]),
-    ("Promo rebate - spring", 4, "Rebate", "Rejected", "emma_regular",
-     [("Spring promo rebate", "200.00", "Promo dates not met"), ("Display stand rebate", "45.00", "")]),
-    ("Faulty unit replacement", 5, "Warranty Claim", "Invoiced", "ben_regular",
-     [("Replacement unit", "410.00", "Serial ending 7731"), ("Courier", "15.00", "")]),
-    ("Q2 volume rebate", 6, "Rebate", "Paid", "lucy_regular",
-     [("Volume rebate - April", "88.00", ""), ("Volume rebate - May", "102.00", "")]),
-    ("Returned order credit", 7, "Return", "On Hold", "dan_regular",
-     [("Returned cables", "56.75", "Awaiting stock check"), ("Restocking adjustment", "10.00", "")]),
-    ("Cancelled service refund", 8, "Service", "Cancelled", "demo_regular",
-     [("Service visit refund", "130.00", "Visit cancelled by customer"), ("Parts refund", "40.00", "")]),
-    ("Year-end rebate", 9, "Rebate", "Closed", "chris_regular",
-     [("Year-end rebate 2025", "600.00", ""), ("Early payment bonus", "75.00", "")]),
+    (
+        "Q3 volume rebate",
+        0,
+        "Rebate",
+        "Draft",
+        "demo_regular",
+        [("Volume rebate - July", "120.00", ""), ("Volume rebate - August", "95.50", "")],
+    ),
+    (
+        "Damaged stock credit",
+        1,
+        "Credit",
+        "Submitted",
+        "chris_regular",
+        [("Damaged pallet", "340.00", "Photos on file"), ("Delivery charge", "25.00", "")],
+    ),
+    (
+        "Annual loyalty rebate",
+        2,
+        "Rebate",
+        "Under Review",
+        "priya_regular",
+        [
+            ("Loyalty rebate 2026", "750.00", "Agreed at account review"),
+            ("Bonus tier", "150.00", ""),
+        ],
+    ),
+    (
+        "Overcharge refund",
+        3,
+        "Refund",
+        "Approved",
+        "tom_regular",
+        [("Invoice 4471 overcharge", "62.40", ""), ("Invoice 4480 overcharge", "18.20", "")],
+    ),
+    (
+        "Promo rebate - spring",
+        4,
+        "Rebate",
+        "Rejected",
+        "emma_regular",
+        [
+            ("Spring promo rebate", "200.00", "Promo dates not met"),
+            ("Display stand rebate", "45.00", ""),
+        ],
+    ),
+    (
+        "Faulty unit replacement",
+        5,
+        "Warranty Claim",
+        "Invoiced",
+        "ben_regular",
+        [("Replacement unit", "410.00", "Serial ending 7731"), ("Courier", "15.00", "")],
+    ),
+    (
+        "Q2 volume rebate",
+        6,
+        "Rebate",
+        "Paid",
+        "lucy_regular",
+        [("Volume rebate - April", "88.00", ""), ("Volume rebate - May", "102.00", "")],
+    ),
+    (
+        "Returned order credit",
+        7,
+        "Return",
+        "On Hold",
+        "dan_regular",
+        [
+            ("Returned cables", "56.75", "Awaiting stock check"),
+            ("Restocking adjustment", "10.00", ""),
+        ],
+    ),
+    (
+        "Cancelled service refund",
+        8,
+        "Service",
+        "Cancelled",
+        "demo_regular",
+        [
+            ("Service visit refund", "130.00", "Visit cancelled by customer"),
+            ("Parts refund", "40.00", ""),
+        ],
+    ),
+    (
+        "Year-end rebate",
+        9,
+        "Rebate",
+        "Closed",
+        "chris_regular",
+        [("Year-end rebate 2025", "600.00", ""), ("Early payment bonus", "75.00", "")],
+    ),
 ]
 
 # (job name, approver, step decided, reason)

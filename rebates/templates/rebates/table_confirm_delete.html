@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ config.singular }} | Rebates App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <h1 class="h3 mb-3">Delete {{ config.singular }} "{{ record }}"?</h1>
+        <p class="text-muted">
+            It will be hidden from everyone. No data is removed: it stays in the
+            database and the deletion is recorded in the audit log.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, delete it</button>
+            <a href="{% url config.name|add:'_detail' record.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

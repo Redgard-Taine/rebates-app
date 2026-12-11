@@ -28,7 +28,6 @@ class LoginType(models.Model):
     def __str__(self):
         return self.login_type_name
 
-    
 
 class LoginManager(BaseUserManager):
     """Creates Login records (used by registration, createsuperuser and the seed script)."""
@@ -49,7 +48,6 @@ class LoginManager(BaseUserManager):
     def create_superuser(self, login_email, password=None, **extra_fields):
         """An admin login, used by 'python manage.py createsuperuser'."""
         return self.create_user(login_email, password, login_type_name=ADMIN_TYPE, **extra_fields)
-
 
 
 class Login(AbstractBaseUser):
@@ -177,12 +175,8 @@ class Job(models.Model):
     job_created_login = models.ForeignKey(
         LOGIN_MODEL, on_delete=models.PROTECT, related_name="jobs_created"
     )
-    job_price = models.DecimalField(
-        max_digits=10, decimal_places=2, default=Decimal("0.00")
-    )
-    job_invoice_value = models.DecimalField(
-        max_digits=10, decimal_places=2, null=True, blank=True
-    )
+    job_price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    job_invoice_value = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     job_invoice_date = models.DateTimeField(null=True, blank=True)
     job_invoice_number = models.CharField(max_length=50, blank=True)
     # Soft delete: the row is kept, just marked as deleted
@@ -231,9 +225,7 @@ class Approval(models.Model):
 
     approval_id = models.AutoField(primary_key=True)
     approval_date = models.DateTimeField(auto_now_add=True)
-    approval_job = models.ForeignKey(
-        Job, on_delete=models.PROTECT, related_name="approvals"
-    )
+    approval_job = models.ForeignKey(Job, on_delete=models.PROTECT, related_name="approvals")
     approval_login = models.ForeignKey(LOGIN_MODEL, on_delete=models.PROTECT)
     approval_step = models.ForeignKey(Step, on_delete=models.PROTECT)
     approval_reason = models.CharField(max_length=255, blank=True)
@@ -250,9 +242,7 @@ class AuditLog(models.Model):
     """A record of who changed what, and when."""
 
     audit_log_id = models.AutoField(primary_key=True)
-    audit_log_login = models.ForeignKey(
-        LOGIN_MODEL, on_delete=models.SET_NULL, null=True
-    )
+    audit_log_login = models.ForeignKey(LOGIN_MODEL, on_delete=models.SET_NULL, null=True)
     audit_log_date = models.DateTimeField(auto_now_add=True)
     audit_log_change = models.CharField(max_length=50)
     audit_log_details = models.CharField(max_length=255, blank=True)

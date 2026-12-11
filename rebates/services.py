@@ -3,10 +3,16 @@
 Keeping these rules here (rather than in the views) means every page uses
 the same checks, and the rules can be unit tested on their own.
 """
+
+import logging
+
 from django.db import transaction
 from django.utils import timezone
 
 from .models import Approval, AuditLog, Step
+
+# Workflow events are written to the server log (visible in Render's logs)
+logger = logging.getLogger(__name__)
 
 # Step names used by the workflow (these rows live in the step table)
 SUBMITTED = "Submitted"
@@ -20,6 +26,9 @@ DECIDABLE_STEPS = {SUBMITTED, UNDER_REVIEW}
 # Once a job reaches one of these steps it can no longer be edited
 LOCKED_STEPS = {APPROVED, "Invoiced", "Paid", "Cancelled", "Closed"}
 
+# Steps the approval workflow relies on: these cannot be renamed or deleted
+WORKFLOW_STEPS = {SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED}
+
 
 class WorkflowError(Exception):
     """Raised when someone tries an action the workflow does not allow."""
@@ -31,15 +40,21 @@ def get_step(name):
     return step
 
 
-def log_change(login, change, job, details=""):
-    """Write one entry to the audit log for this job."""
+def log_record(login, change, table, record_id, details=""):
+    """Write one entry to the audit log for any table, and to the server log."""
     AuditLog.objects.create(
         audit_log_login=login,
         audit_log_change=change,
-        audit_log_table="job",
-        audit_log_record_id=job.job_id,
+        audit_log_table=table,
+        audit_log_record_id=record_id,
         audit_log_details=details[:255],
     )
+    logger.info("%s %s #%s by %s: %s", change, table, record_id, login, details)
+
+
+def log_change(login, change, job, details=""):
+    """Write one entry to the audit log for this job."""
+    log_record(login, change, "job", job.job_id, details)
 
 
 def current_approver(job):
@@ -59,6 +74,7 @@ def update_total(job):
 
 
 # --- Permission checks (used by the views and templates) ---
+
 
 def can_edit(job, login):
     """Any logged-in user can edit a job until it is approved."""
@@ -81,6 +97,7 @@ def can_delete(job, login):
 
 
 # --- Workflow actions ---
+
 
 @transaction.atomic
 def submit_for_approval(job, submitted_by, approver, is_new):
@@ -108,6 +125,7 @@ def submit_for_approval(job, submitted_by, approver, is_new):
 def approve(job, login, reason=""):
     """Approve a waiting job. Only its chosen approver can do this."""
     if not can_decide(job, login):
+        logger.warning("Blocked approve on job #%s by %s", job.job_id, login)
         raise WorkflowError("Only the chosen approver can approve this rebate right now.")
     _record_decision(job, login, APPROVED, reason or "Approved")
     log_change(login, "approve", job, f"{login} approved the rebate. {reason}".strip())
@@ -117,6 +135,7 @@ def approve(job, login, reason=""):
 def decline(job, login, reason):
     """Decline a waiting job. A reason is required so the creator knows what to fix."""
     if not can_decide(job, login):
+        logger.warning("Blocked decline on job #%s by %s", job.job_id, login)
         raise WorkflowError("Only the chosen approver can decline this rebate right now.")
     if not reason or not reason.strip():
         raise WorkflowError("Please give a reason for declining.")
@@ -140,6 +159,7 @@ def _record_decision(job, login, step_name, reason):
 def soft_delete(job, login):
     """Hide a job without removing any data. Admins only."""
     if not can_delete(job, login):
+        logger.warning("Blocked delete on job #%s by %s", job.job_id, login)
         raise WorkflowError("Only admins can delete rebates.")
     job.job_deleted = True
     job.job_deleted_login = login

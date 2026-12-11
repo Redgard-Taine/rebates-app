@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object }} | Rebates App{% endblock %}
+
+{% block content %}
+<a href="{% url config.name|add:'_list' %}" class="small">&larr; All {{ config.title|lower }}</a>
+
+<div class="d-flex justify-content-between align-items-start mt-2 mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0">{{ object }}</h1>
+    <div class="d-flex gap-2">
+        {% if can_edit %}
+            <a href="{% url config.name|add:'_edit' object.pk %}" class="btn btn-outline-primary">Edit</a>
+        {% endif %}
+        {% if can_delete %}
+            <a href="{% url config.name|add:'_delete' object.pk %}" class="btn btn-outline-danger">Delete</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            {% for field in fields %}
+                <dt class="col-sm-4">{{ field.label }}</dt>
+                <dd class="col-sm-8">{% if field.link %}<a href="{{ field.link }}">{{ field.text }}</a>{% else %}{{ field.text }}{% endif %}</dd>
+            {% endfor %}
+        </dl>
+    </div>
+</div>
+{% if config.read_only_note %}<p class="text-muted small mt-3">{{ config.read_only_note }}</p>{% endif %}
+{% endblock %}

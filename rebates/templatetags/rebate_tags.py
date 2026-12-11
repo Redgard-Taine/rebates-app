@@ -1,4 +1,5 @@
 """Small helpers used in the rebate templates."""
+
 from django import template
 
 register = template.Library()

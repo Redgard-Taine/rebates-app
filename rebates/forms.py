@@ -1,8 +1,29 @@
+import re
+
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.forms import inlineformset_factory
 
-from .models import ADMIN_TYPE, Customer, Item, Job, JobType, Login
+from .models import ADMIN_TYPE, Customer, Item, Job, JobType, Login, Step
+from .services import WORKFLOW_STEPS
+
+# UK postcode format, e.g. SL6 1AA or RG12 5EE
+UK_POSTCODE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$")
+
+
+class BootstrapFormMixin:
+    """Adds Bootstrap CSS classes to every field, so forms look consistent."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            widget = field.widget
+            if isinstance(widget, forms.CheckboxInput):
+                widget.attrs["class"] = "form-check-input"
+            elif isinstance(widget, forms.Select):
+                widget.attrs["class"] = "form-select"
+            else:
+                widget.attrs["class"] = "form-control"
 
 
 class RegistrationForm(forms.ModelForm):
@@ -58,7 +79,7 @@ def admin_logins():
     ).order_by("login_name_first", "login_name_last")
 
 
-class JobForm(forms.ModelForm):
+class JobForm(BootstrapFormMixin, forms.ModelForm):
     """The main details of a rebate, plus who should approve it."""
 
     approver = forms.ModelChoiceField(
@@ -82,10 +103,6 @@ class JobForm(forms.ModelForm):
         self.fields["job_customer"].queryset = Customer.objects.filter(customer_active=True)
         self.fields["job_job_type"].queryset = JobType.objects.filter(job_type_active=True)
         self.fields["approver"].queryset = admin_logins()
-        # Bootstrap styling
-        for name, field in self.fields.items():
-            css = "form-select" if isinstance(field, forms.ModelChoiceField) else "form-control"
-            field.widget.attrs["class"] = css
 
 
 class ItemForm(forms.ModelForm):
@@ -97,7 +114,9 @@ class ItemForm(forms.ModelForm):
         labels = {"item_name": "Item", "item_price": "Price (£)", "item_note": "Note"}
         widgets = {
             "item_name": forms.TextInput(attrs={"class": "form-control"}),
-            "item_price": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0.01"}),
+            "item_price": forms.NumberInput(
+                attrs={"class": "form-control", "step": "0.01", "min": "0.01"}
+            ),
             "item_note": forms.TextInput(attrs={"class": "form-control"}),
         }
 
@@ -123,3 +142,92 @@ class DecisionForm(forms.Form):
         label="Reason",
         widget=forms.Textarea(attrs={"class": "form-control", "rows": 2}),
     )
+
+
+class CustomerForm(BootstrapFormMixin, forms.ModelForm):
+    """Add or edit a customer."""
+
+    class Meta:
+        model = Customer
+        fields = [
+            "customer_name",
+            "customer_address_line_1",
+            "customer_address_line_2",
+            "customer_address_line_3",
+            "customer_town",
+            "customer_postcode",
+            "customer_email",
+            "customer_vat_percent",
+        ]
+        labels = {
+            "customer_name": "Name",
+            "customer_address_line_1": "Address line 1",
+            "customer_address_line_2": "Address line 2",
+            "customer_address_line_3": "Address line 3",
+            "customer_town": "Town",
+            "customer_postcode": "Postcode",
+            "customer_email": "Email",
+            "customer_vat_percent": "VAT %",
+        }
+
+    def clean_customer_postcode(self):
+        """Accept UK postcodes only, stored in upper case with one space."""
+        postcode = self.cleaned_data["customer_postcode"].upper().strip()
+        compact = postcode.replace(" ", "")
+        if not UK_POSTCODE.match(postcode) and not UK_POSTCODE.match(compact):
+            raise forms.ValidationError("Enter a valid UK postcode, e.g. SL6 1AA.")
+        return f"{compact[:-3]} {compact[-3:]}"
+
+    def clean_customer_name(self):
+        """Stop two active customers having the same name."""
+        name = self.cleaned_data["customer_name"].strip()
+        duplicates = Customer.objects.filter(customer_name__iexact=name, customer_active=True)
+        if self.instance.pk:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise forms.ValidationError("A customer with this name already exists.")
+        return name
+
+
+class JobTypeForm(BootstrapFormMixin, forms.ModelForm):
+    """Add or edit a job type."""
+
+    class Meta:
+        model = JobType
+        fields = ["job_type_name"]
+        labels = {"job_type_name": "Job type name"}
+
+
+class StepForm(BootstrapFormMixin, forms.ModelForm):
+    """Add or edit a workflow step."""
+
+    class Meta:
+        model = Step
+        fields = ["step_name"]
+        labels = {"step_name": "Step name"}
+
+    def clean_step_name(self):
+        """The steps the workflow depends on cannot be renamed."""
+        name = self.cleaned_data["step_name"].strip()
+        if (
+            self.instance.pk
+            and self.instance.step_name in WORKFLOW_STEPS
+            and name != self.instance.step_name
+        ):
+            raise forms.ValidationError(
+                "This step is used by the approval workflow and cannot be renamed."
+            )
+        return name
+
+
+class LoginEditForm(BootstrapFormMixin, forms.ModelForm):
+    """Admins can change a login's name and login type."""
+
+    class Meta:
+        model = Login
+        fields = ["login_name_first", "login_name_last", "login_login_type"]
+        labels = {
+            "login_name_first": "First name",
+            "login_name_last": "Last name",
+            "login_login_type": "Login type",
+        }

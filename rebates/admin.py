@@ -17,7 +17,13 @@ from .models import (
 class LoginAdmin(admin.ModelAdmin):
     """Show logins in the admin without exposing the password hash."""
 
-    list_display = ["login_email", "login_name_first", "login_name_last", "login_login_type", "login_active"]
+    list_display = [
+        "login_email",
+        "login_name_first",
+        "login_name_last",
+        "login_login_type",
+        "login_active",
+    ]
     list_filter = ["login_login_type", "login_active"]
     exclude = ["password"]
 

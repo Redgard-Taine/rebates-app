@@ -1,0 +1,4 @@
+# Settings for flake8, the code checker (run: flake8)
+[flake8]
+max-line-length = 100
+exclude = .venv,migrations,staticfiles,__pycache__

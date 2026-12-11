@@ -9,8 +9,8 @@ from . import services
 from .forms import DecisionForm, ItemFormSet, JobForm, RegistrationForm
 from .models import AuditLog, Job
 
-
 # --- Accounts ---
+
 
 def register(request):
     """Create a new Regular login and sign the user in."""
@@ -34,6 +34,7 @@ def logout_confirm(request):
 
 
 # --- Rebates ---
+
 
 @login_required
 def home(request):
@@ -76,19 +77,27 @@ def job_create(request):
                 job.save()
                 _save_items(formset, job)
                 services.update_total(job)
-                services.submit_for_approval(job, request.user, form.cleaned_data["approver"], is_new=True)
-            messages.success(request, f"Rebate created and sent to {form.cleaned_data['approver']} for approval.")
+                services.submit_for_approval(
+                    job, request.user, form.cleaned_data["approver"], is_new=True
+                )
+            messages.success(
+                request, f"Rebate created and sent to {form.cleaned_data['approver']} for approval."
+            )
             return redirect("job_detail", job_id=job.job_id)
         messages.error(request, "Please correct the errors below.")
     else:
         form = JobForm()
         formset = ItemFormSet(prefix="items")
-    return render(request, "rebates/job_form.html", {
-        "form": form,
-        "formset": formset,
-        "page_title": "Create rebate",
-        "submit_label": "Create and send for approval",
-    })
+    return render(
+        request,
+        "rebates/job_form.html",
+        {
+            "form": form,
+            "formset": formset,
+            "page_title": "Create rebate",
+            "submit_label": "Create and send for approval",
+        },
+    )
 
 
 @login_required
@@ -108,20 +117,28 @@ def job_edit(request, job_id):
                 job = form.save()
                 _save_items(formset, job)
                 services.update_total(job)
-                services.submit_for_approval(job, request.user, form.cleaned_data["approver"], is_new=False)
-            messages.success(request, f"Rebate updated and sent to {form.cleaned_data['approver']} for approval.")
+                services.submit_for_approval(
+                    job, request.user, form.cleaned_data["approver"], is_new=False
+                )
+            messages.success(
+                request, f"Rebate updated and sent to {form.cleaned_data['approver']} for approval."
+            )
             return redirect("job_detail", job_id=job.job_id)
         messages.error(request, "Please correct the errors below.")
     else:
         form = JobForm(instance=job, initial={"approver": services.current_approver(job)})
         formset = ItemFormSet(instance=job, queryset=active_items, prefix="items")
-    return render(request, "rebates/job_form.html", {
-        "form": form,
-        "formset": formset,
-        "job": job,
-        "page_title": f"Edit rebate: {job.job_name}",
-        "submit_label": "Save and send for approval",
-    })
+    return render(
+        request,
+        "rebates/job_form.html",
+        {
+            "form": form,
+            "formset": formset,
+            "job": job,
+            "page_title": f"Edit rebate: {job.job_name}",
+            "submit_label": "Save and send for approval",
+        },
+    )
 
 
 @login_required
@@ -133,8 +150,9 @@ def job_detail(request, job_id):
         "job": job,
         "items": job.items.filter(item_active=True),
         "approver": services.current_approver(job),
-        "approvals": job.approvals.select_related("approval_login", "approval_step")
-        .order_by("-approval_date", "-approval_id"),
+        "approvals": job.approvals.select_related("approval_login", "approval_step").order_by(
+            "-approval_date", "-approval_id"
+        ),
         "activity": AuditLog.objects.filter(audit_log_table="job", audit_log_record_id=job.job_id)
         .select_related("audit_log_login")
         .order_by("-audit_log_date", "-audit_log_id"),
